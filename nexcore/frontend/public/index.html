@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nexcore Technologies — Digital Infrastructure That Scales</title>
+  <meta name="description" content="End-to-end software, cloud, and AI solutions crafted for businesses ready to move fast and grow without limits. Ahmedabad's leading IT agency." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" />
+
+  <!-- Point this to your deployed backend URL -->
+  <script>window.NEXCORE_API_URL = 'http://localhost:5000/api';</script>
+  <script src="api.js" defer></script>
+  <script src="admin-api.js" defer></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{background:#0c0d08;}
+
+    :root{
+      --black:#0c0d08;
+      --black2:#0f1008;
+      --black3:#141608;
+      --olive1:#1a1f0e;
+      --olive2:#2d3a1a;
+      --olive3:#4a5e2a;
+      --olive4:#6b7c3a;
+      --olive5:#8fa44a;
+      --olive6:#b8cc70;
+      --olive7:#c8d878;
+      --text-main:#dde8c0;
+      --text-muted:#6b7c4a;
+      --text-dim:#4a5830;
+      --border:rgba(107,124,58,0.22);
+      --border-bright:rgba(143,164,74,0.45);
+    }
+
+    .site{font-family:'Space Grotesk',sans-serif;background:var(--black);color:var(--text-main);overflow-x:hidden;min-height:100vh;}
+
+    /* NAV */
+    nav{display:flex;align-items:center;justify-content:space-between;padding:1rem 2rem;border-bottom:0.5px solid var(--border);background:rgba(12,13,8,0.92);backdrop-filter:blur(12px);position:sticky;top:0;z-index:200;}
+    .logo{font-family:'Space Mono',monospace;font-size:1.1rem;font-weight:700;letter-spacing:2px;background:linear-gradient(90deg,var(--olive5),var(--olive7));-webkit-background-clip:text;-webkit-text-fill-color:transparent;cursor:pointer;}
+    .nav-links{display:flex;gap:0;list-style:none;}
+    .nav-links li a{font-size:0.8rem;color:var(--text-muted);text-decoration:none;padding:0.4rem 0.85rem;border-radius:6px;transition:color 0.2s,background 0.2s;letter-spacing:0.04em;display:block;}
+    .nav-links li a:hover,.nav-links li a.active{color:var(--olive6);background:rgba(74,94,42,0.15);}
+    .nav-cta{background:linear-gradient(135deg,var(--olive3),var(--olive4));color:var(--olive7);border:0.5px solid var(--border-bright);padding:0.45rem 1.2rem;border-radius:8px;font-size:0.8rem;font-weight:600;cursor:pointer;transition:opacity 0.2s;}
+    .nav-cta:hover{opacity:0.85;}
+    .nav-hamburger{display:none;flex-direction:column;gap:4px;cursor:pointer;padding:4px;}
+    .nav-hamburger span{display:block;width:20px;height:2px;background:var(--olive5);border-radius:2px;transition:all 0.2s;}
+
+    /* PAGE SYSTEM */
+    .page{display:none;animation:fadeIn 0.3s ease;}
+    .page.active{display:block;}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+    /* SHARED */
+    .section{padding:3.5rem 2rem;}
+    .sec-label{font-family:'Space Mono',monospace;font-size:0.65rem;letter-spacing:0.2em;color:var(--olive4);text-transform:uppercase;margin-bottom:0.5rem;}
+    .sec-title{font-size:1.7rem;font-weight:700;letter-spacing:-0.02em;margin-bottom:0.6rem;}
+    .sec-sub{font-size:0.9rem;color:var(--text-muted);line-height:1.6;max-width:500px;margin-bottom:2rem;}
+    .btn-primary{background:linear-gradient(135deg,var(--olive3),var(--olive4));color:var(--olive7);border:0.5px solid var(--border-bright);padding:0.65rem 1.6rem;border-radius:10px;font-size:0.85rem;font-weight:600;cursor:pointer;box-shadow:0 0 20px rgba(74,94,42,0.4);transition:box-shadow 0.2s,opacity 0.2s;}
+    .btn-primary:hover{box-shadow:0 0 32px rgba(107,124,58,0.6);}
+    .btn-primary:disabled{opacity:0.6;cursor:not-allowed;}
+    .btn-ghost{background:transparent;color:var(--text-muted);border:0.5px solid var(--border);padding:0.65rem 1.6rem;border-radius:10px;font-size:0.85rem;cursor:pointer;transition:border-color 0.2s,color 0.2s;}
+    .btn-ghost:hover{border-color:var(--olive5);color:var(--olive5);}
+
+    /* TOAST */
+    #toast-container{position:fixed;bottom:1.5rem;right:1.5rem;z-index:9999;display:flex;flex-direction:column;gap:10px;}
+    .toast{padding:0.75rem 1.2rem;border-radius:10px;font-size:0.82rem;font-weight:500;max-width:320px;opacity:0;transform:translateY(16px);transition:all 0.3s;pointer-events:none;}
+    .toast.show{opacity:1;transform:translateY(0);}
+    .toast.success{background:#1a2a0e;border:0.5px solid rgba(143,164,74,0.4);color:var(--olive6);}
+    .toast.error{background:#2a0e0e;border:0.5px solid rgba(164,74,74,0.4);color:#cc7070;}
+    .toast.info{background:#0e1a2a;border:0.5px solid rgba(74,100,164,0.4);color:#70a0cc;}
+
+    /* ═══ HOME PAGE ═══ */
+    .hero{position:relative;padding:5rem 2rem 3.5rem;text-align:center;overflow:hidden;}
+    .hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(107,124,58,0.07) 1px,transparent 1px),linear-gradient(90deg,rgba(107,124,58,0.07) 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(ellipse 80% 60% at 50% 40%,black 0%,transparent 100%);}
+    .orb{position:absolute;border-radius:50%;filter:blur(70px);opacity:0.28;pointer-events:none;}
+    .orb1{width:380px;height:380px;background:#3a4e1a;top:-80px;left:-80px;}
+    .orb2{width:280px;height:280px;background:#2d3a1a;top:20px;right:-60px;}
+    .orb3{width:220px;height:220px;background:#4a5e2a;bottom:-20px;left:35%;}
+    .badge{display:inline-flex;align-items:center;gap:6px;background:rgba(74,94,42,0.18);border:0.5px solid rgba(143,164,74,0.38);border-radius:20px;padding:0.3rem 1rem;font-size:0.72rem;color:var(--olive5);letter-spacing:0.08em;margin-bottom:1.4rem;}
+    .badge-dot{width:6px;height:6px;background:var(--olive5);border-radius:50%;animation:pulse 2s infinite;}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:0.25}}
+    .hero h1{font-size:clamp(2rem,5vw,3.2rem);font-weight:700;line-height:1.15;letter-spacing:-0.02em;position:relative;}
+    .hero h1 span{background:linear-gradient(135deg,var(--olive5) 0%,var(--olive7) 60%,#a8c050 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+    .hero-sub{margin:1rem auto 2rem;max-width:500px;font-size:0.95rem;color:var(--text-muted);line-height:1.65;}
+    .hero-btns{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;position:relative;}
+
+    /* INTERACTIVE 3D NETWORK */
+    .network-stage{--tilt-x:-12deg;--tilt-y:18deg;position:relative;width:min(100%,510px);height:220px;margin:1.5rem auto -0.2rem;perspective:900px;isolation:isolate;}
+    .network-stage::before{content:'';position:absolute;width:290px;height:90px;left:50%;bottom:9px;transform:translateX(-50%);background:radial-gradient(ellipse,rgba(143,164,74,.2),transparent 68%);filter:blur(12px);z-index:-1;}
+    .network-cube{position:absolute;left:50%;top:50%;width:116px;height:116px;transform-style:preserve-3d;transform:translate(-50%,-50%) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));transition:transform .18s ease-out;animation:cubeFloat 6s ease-in-out infinite;}
+    .cube-face{position:absolute;inset:0;border:1px solid rgba(184,204,112,.55);background:linear-gradient(135deg,rgba(143,164,74,.13),rgba(20,22,8,.38));box-shadow:inset 0 0 22px rgba(143,164,74,.09);backface-visibility:visible;}
+    .cube-face::after{content:'';position:absolute;inset:13px;border:1px solid rgba(200,216,120,.14);}
+    .cube-front{transform:translateZ(58px)} .cube-back{transform:rotateY(180deg) translateZ(58px)}
+    .cube-right{transform:rotateY(90deg) translateZ(58px)} .cube-left{transform:rotateY(-90deg) translateZ(58px)}
+    .cube-top{transform:rotateX(90deg) translateZ(58px)} .cube-bottom{transform:rotateX(-90deg) translateZ(58px)}
+    .core{position:absolute;left:50%;top:50%;width:30px;height:30px;border-radius:50%;transform:translate3d(-50%,-50%,0);background:radial-gradient(circle at 35% 32%,#edf5c8,#b8cc70 34%,#526a25 68%);box-shadow:0 0 20px #b8cc70,0 0 55px rgba(143,164,74,.65);}
+    .network-node{position:absolute;width:9px;height:9px;border:1px solid #dceab2;border-radius:50%;background:#8fa44a;box-shadow:0 0 14px #b8cc70;animation:nodePulse 2.4s ease-in-out infinite;}
+    .network-node::after{content:'';position:absolute;width:90px;height:1px;left:5px;top:4px;transform-origin:left;background:linear-gradient(90deg,rgba(184,204,112,.72),transparent);}
+    .node-a{left:8%;top:32%;}.node-a::after{transform:rotate(16deg)} .node-b{right:8%;top:28%;animation-delay:.6s}.node-b::after{transform:rotate(153deg)}
+    .node-c{left:22%;bottom:18%;animation-delay:1.1s}.node-c::after{transform:rotate(-38deg)} .node-d{right:21%;bottom:14%;animation-delay:1.7s}.node-d::after{transform:rotate(-142deg)}
+    .network-caption{position:absolute;left:50%;bottom:0;transform:translateX(-50%);white-space:nowrap;font-family:'Space Mono',monospace;font-size:.62rem;letter-spacing:.16em;color:var(--olive4);text-transform:uppercase;}
+    @keyframes cubeFloat{0%,100%{margin-top:-7px}50%{margin-top:9px}}
+    @keyframes nodePulse{0%,100%{opacity:.55;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+    @media (prefers-reduced-motion:reduce){.network-cube,.network-node{animation:none}.network-cube{transition:none}}
+
+    .scene{perspective:1200px;padding:2.5rem 1.5rem 2rem;display:flex;justify-content:center;align-items:center;gap:1.2rem;flex-wrap:wrap;}
+    .card-3d{background:linear-gradient(145deg,rgba(74,94,42,0.1) 0%,rgba(12,13,8,0.8) 100%);border:0.5px solid var(--border);border-radius:16px;padding:1.3rem;width:165px;min-height:148px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.6rem;text-align:center;position:relative;overflow:hidden;transition:transform 0.3s,box-shadow 0.3s;cursor:default;}
+    .card-3d::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(107,124,58,0.07) 0%,transparent 50%);border-radius:inherit;}
+    .card-3d:hover{transform:translateY(-8px) rotateX(4deg) rotateY(-3deg)!important;box-shadow:0 20px 40px rgba(0,0,0,0.5),0 0 18px rgba(74,94,42,0.3);border-color:var(--border-bright);}
+    .card-3d:nth-child(1){transform:rotateX(8deg) rotateY(-10deg) translateZ(10px);}
+    .card-3d:nth-child(2){transform:rotateX(8deg) rotateY(0deg) translateZ(22px);margin-top:-16px;}
+    .card-3d:nth-child(3){transform:rotateX(8deg) rotateY(10deg) translateZ(10px);}
+    .card-3d:nth-child(4){transform:rotateX(4deg) rotateY(-6deg) translateZ(8px);}
+    .card-3d:nth-child(5){transform:rotateX(4deg) rotateY(6deg) translateZ(8px);}
+    .card-icon{width:46px;height:46px;background:rgba(74,94,42,0.22);border-radius:10px;display:flex;align-items:center;justify-content:center;}
+    .card-3d h3{font-size:0.8rem;font-weight:600;color:var(--olive6);}
+    .card-3d p{font-size:0.68rem;color:var(--text-dim);line-height:1.45;}
+
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:0.5px solid var(--border);border-bottom:0.5px solid var(--border);}
+    .stat{padding:1.5rem 1rem;text-align:center;border-right:0.5px solid var(--border);}
+    .stat:last-child{border-right:none;}
+    .stat-num{font-size:1.8rem;font-weight:700;background:linear-gradient(135deg,var(--olive5),var(--olive7));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+    .stat-label{font-size:0.7rem;color:var(--text-dim);margin-top:3px;letter-spacing:0.06em;}
+
+    /* ═══ SERVICES PAGE ═══ */
+    .services-hero{background:linear-gradient(160deg,var(--black) 60%,rgba(45,58,26,0.4));padding:4rem 2rem 3rem;border-bottom:0.5px solid var(--border);}
+    .svc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1px;background:var(--border);}
+    .svc-card{background:var(--black2);padding:2rem;transition:background 0.2s;}
+    .svc-card:hover{background:rgba(74,94,42,0.08);}
+    .svc-icon{width:48px;height:48px;background:rgba(74,94,42,0.2);border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:1.2rem;}
+    .svc-num{font-family:'Space Mono',monospace;font-size:0.65rem;color:var(--text-dim);margin-bottom:0.8rem;}
+    .svc-name{font-size:1rem;font-weight:600;color:var(--olive6);margin-bottom:0.5rem;}
+    .svc-desc{font-size:0.78rem;color:var(--text-muted);line-height:1.6;margin-bottom:1rem;}
+    .svc-tags{display:flex;flex-wrap:wrap;gap:6px;}
+    .tag{font-size:0.65rem;padding:3px 10px;border-radius:20px;border:0.5px solid var(--border);color:var(--text-dim);letter-spacing:0.05em;}
+    .process-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:0;margin-top:2rem;}
+    .process-step{padding:1.5rem;border-right:0.5px solid var(--border);position:relative;}
+    .process-step:last-child{border-right:none;}
+    .step-num{font-family:'Space Mono',monospace;font-size:1.8rem;font-weight:700;color:rgba(107,124,58,0.2);line-height:1;}
+    .step-title{font-size:0.88rem;font-weight:600;color:var(--olive6);margin:0.5rem 0 0.3rem;}
+    .step-desc{font-size:0.73rem;color:var(--text-dim);line-height:1.5;}
+
+    .services-3d{min-height:245px;display:grid;grid-template-columns:1fr minmax(220px,360px);align-items:center;gap:2rem;padding:1.5rem 2rem;border-bottom:.5px solid var(--border);background:radial-gradient(circle at 72% 52%,rgba(74,94,42,.22),transparent 38%),var(--black2);overflow:hidden;}
+    .services-3d-copy{max-width:450px;}.services-3d-copy p{font-size:.8rem;color:var(--text-muted);line-height:1.6;}
+    .service-stack-stage{height:210px;position:relative;perspective:800px;}
+    .service-stack{position:absolute;left:50%;top:50%;width:144px;height:144px;transform-style:preserve-3d;transform:translate(-50%,-50%) rotateX(61deg) rotateZ(40deg);animation:stackSpin 13s linear infinite;}
+    .stack-layer{position:absolute;left:0;width:144px;height:144px;border:1px solid rgba(200,216,120,.52);background:linear-gradient(135deg,rgba(143,164,74,.35),rgba(20,22,8,.2));box-shadow:0 0 24px rgba(74,94,42,.22),inset 0 0 26px rgba(200,216,120,.08);}
+    .stack-layer::after{content:'';position:absolute;inset:20px;border:1px solid rgba(200,216,120,.35);background:rgba(12,13,8,.18);}
+    .stack-layer:nth-child(1){transform:translateZ(0)}.stack-layer:nth-child(2){transform:translateZ(28px);opacity:.82}.stack-layer:nth-child(3){transform:translateZ(56px);opacity:.66}.stack-layer:nth-child(4){transform:translateZ(84px);opacity:.5}
+    .stack-beacon{position:absolute;left:50%;top:50%;width:17px;height:17px;border-radius:50%;background:#dceab2;box-shadow:0 0 16px 5px #8fa44a;transform:translate(-50%,-50%);animation:beacon 1.8s ease-in-out infinite;}
+    .stack-label{position:absolute;font-family:'Space Mono',monospace;font-size:.61rem;color:var(--olive5);letter-spacing:.12em;text-transform:uppercase;}.stack-label.one{top:13%;right:7%}.stack-label.two{bottom:12%;left:4%}
+    @keyframes stackSpin{to{transform:translate(-50%,-50%) rotateX(61deg) rotateZ(400deg)}}@keyframes beacon{50%{transform:translate(-50%,-50%) scale(1.45);opacity:.65}}
+    @media (max-width:650px){.services-3d{grid-template-columns:1fr;padding:2rem}.service-stack-stage{height:170px;order:-1}}@media (prefers-reduced-motion:reduce){.service-stack,.stack-beacon{animation:none}}
+
+    /* ═══ WORK PAGE ═══ */
+    .work-hero{padding:4rem 2rem 2.5rem;border-bottom:0.5px solid var(--border);}
+    .filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:1.5rem;}
+    .filter-btn{font-size:0.75rem;padding:0.35rem 1rem;border-radius:20px;border:0.5px solid var(--border);color:var(--text-dim);background:transparent;cursor:pointer;transition:all 0.2s;}
+    .filter-btn.on,.filter-btn:hover{border-color:var(--olive5);color:var(--olive5);background:rgba(74,94,42,0.12);}
+    .work-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1px;background:var(--border);margin-top:1px;}
+    .work-card{background:var(--black2);padding:0;overflow:hidden;transition:background 0.2s;cursor:pointer;}
+    .work-card:hover{background:var(--black3);}
+    .work-thumb{height:160px;display:flex;align-items:center;justify-content:center;font-size:2.5rem;position:relative;overflow:hidden;}
+    .wt1{background:linear-gradient(135deg,#1a2a0a,#2d4a14);}
+    .wt2{background:linear-gradient(135deg,#0a1a0a,#1a3a10);}
+    .wt3{background:linear-gradient(135deg,#141e08,#283614);}
+    .wt4{background:linear-gradient(135deg,#0e180a,#243010);}
+    .wt5{background:linear-gradient(135deg,#182010,#2a3818);}
+    .wt6{background:linear-gradient(135deg,#101808,#1e2c0e);}
+    .work-thumb-label{position:absolute;bottom:10px;right:12px;font-size:0.65rem;color:rgba(143,164,74,0.5);font-family:'Space Mono',monospace;}
+    .work-info{padding:1.3rem;}
+    .work-cat{font-size:0.65rem;color:var(--olive4);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.4rem;}
+    .work-title{font-size:0.95rem;font-weight:600;color:var(--olive6);margin-bottom:0.4rem;}
+    .work-desc{font-size:0.75rem;color:var(--text-dim);line-height:1.5;}
+    .work-meta{display:flex;justify-content:space-between;align-items:center;margin-top:1rem;padding-top:0.8rem;border-top:0.5px solid var(--border);}
+    .work-year{font-family:'Space Mono',monospace;font-size:0.65rem;color:var(--text-dim);}
+    .work-arrow{font-size:0.75rem;color:var(--olive4);}
+    .work-loading{padding:3rem;text-align:center;color:var(--text-dim);font-size:0.85rem;}
+
+    /* ═══ FOUNDERS PAGE ═══ */
+    .founders-hero{padding:4rem 2rem 2.5rem;border-bottom:0.5px solid var(--border);}
+    .founder-profile{display:grid;grid-template-columns:1fr 2fr;gap:2.5rem;padding:2.5rem 2rem;border-bottom:0.5px solid var(--border);align-items:start;}
+    .founder-profile:last-child{border-bottom:none;}
+    .fp-left{text-align:center;}
+    .fp-avatar{width:110px;height:110px;border-radius:50%;margin:0 auto 1rem;display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:700;color:var(--olive7);}
+    .fpa1{background:linear-gradient(135deg,#3a4e1a,#6a7e30);box-shadow:0 0 30px rgba(74,94,42,0.3);}
+    .fpa2{background:linear-gradient(135deg,#2a3e14,#5a7020);box-shadow:0 0 30px rgba(74,94,42,0.2);}
+    .fp-name{font-size:1.1rem;font-weight:700;color:var(--olive6);}
+    .fp-title{font-size:0.75rem;color:var(--text-muted);margin-top:4px;}
+    .fp-badge{display:inline-block;font-size:0.62rem;padding:3px 10px;border-radius:20px;background:rgba(143,164,74,0.15);border:0.5px solid var(--border-bright);color:var(--olive5);margin-top:8px;letter-spacing:0.07em;}
+    .fp-socials{display:flex;justify-content:center;gap:10px;margin-top:1rem;}
+    .fp-social{width:32px;height:32px;border:0.5px solid var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:border-color 0.2s;}
+    .fp-social:hover{border-color:var(--olive5);}
+    .fp-quote{font-size:1.1rem;font-weight:500;color:var(--text-main);line-height:1.5;margin-bottom:1rem;font-style:italic;}
+    .fp-quote::before{content:'"';color:var(--olive4);font-size:1.6rem;line-height:0;vertical-align:-0.4em;margin-right:4px;}
+    .fp-bio{font-size:0.82rem;color:var(--text-muted);line-height:1.7;margin-bottom:1.5rem;white-space:pre-line;}
+    .fp-stats{display:flex;gap:1.5rem;flex-wrap:wrap;}
+    .fp-stat{text-align:left;}
+    .fp-stat-num{font-size:1.4rem;font-weight:700;color:var(--olive5);}
+    .fp-stat-label{font-size:0.68rem;color:var(--text-dim);}
+    .fp-skills{display:flex;flex-wrap:wrap;gap:6px;margin-top:1.2rem;}
+    .fp-skill{font-size:0.68rem;padding:3px 10px;border-radius:6px;background:rgba(74,94,42,0.15);border:0.5px solid var(--border);color:var(--text-muted);}
+
+    /* ═══ CONTACT PAGE ═══ */
+    .contact-hero{padding:4rem 2rem 2.5rem;border-bottom:0.5px solid var(--border);}
+    .contact-layout{display:grid;grid-template-columns:1fr 1.4fr;gap:0;border-top:0.5px solid var(--border);}
+    .contact-left{padding:2.5rem 2rem;border-right:0.5px solid var(--border);}
+    .contact-right{padding:2.5rem 2rem;}
+    .contact-item{display:flex;gap:1rem;align-items:flex-start;padding:1.2rem 0;border-bottom:0.5px solid var(--border);}
+    .contact-item:last-child{border-bottom:none;}
+    .ci-icon{width:38px;height:38px;background:rgba(74,94,42,0.18);border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+    .ci-label{font-size:0.65rem;color:var(--text-dim);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:3px;}
+    .ci-val{font-size:0.85rem;color:var(--olive6);font-weight:500;}
+    .form-group{margin-bottom:1.2rem;}
+    .form-group label{font-size:0.72rem;color:var(--text-muted);letter-spacing:0.06em;display:block;margin-bottom:6px;text-transform:uppercase;}
+    .form-group input,.form-group textarea,.form-group select{width:100%;background:rgba(74,94,42,0.07);border:0.5px solid var(--border);border-radius:8px;padding:0.65rem 0.9rem;font-size:0.85rem;color:var(--text-main);font-family:'Space Grotesk',sans-serif;outline:none;transition:border-color 0.2s;}
+    .form-group input:focus,.form-group textarea:focus,.form-group select:focus{border-color:var(--olive4);}
+    .form-group input.error,.form-group textarea.error,.form-group select.error{border-color:#cc7070;}
+    .form-group textarea{resize:vertical;min-height:100px;}
+    .form-group select{appearance:none;cursor:pointer;color:var(--text-muted);}
+    .form-group select option{background:var(--black2);}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+    .map-box{background:rgba(74,94,42,0.06);border:0.5px solid var(--border);border-radius:10px;height:140px;display:flex;align-items:center;justify-content:center;margin-top:1.5rem;color:var(--text-dim);font-size:0.8rem;flex-direction:column;gap:8px;}
+    .form-success{text-align:center;padding:2.5rem 1rem;}
+    .form-success-icon{font-size:3rem;margin-bottom:1rem;}
+    .form-success h3{font-size:1.2rem;font-weight:700;color:var(--olive6);margin-bottom:0.5rem;}
+    .form-success p{font-size:0.85rem;color:var(--text-muted);line-height:1.6;}
+    .field-error{font-size:0.7rem;color:#cc7070;margin-top:4px;}
+
+    /* Newsletter inline */
+    .newsletter-row{display:flex;gap:8px;margin-top:1.2rem;max-width:400px;}
+    .newsletter-row input{flex:1;background:rgba(74,94,42,0.07);border:0.5px solid var(--border);border-radius:8px;padding:0.6rem 0.9rem;font-size:0.82rem;color:var(--text-main);outline:none;font-family:'Space Grotesk',sans-serif;}
+    .newsletter-row input:focus{border-color:var(--olive4);}
+    .newsletter-row button{white-space:nowrap;}
+
+    footer{text-align:center;padding:1.2rem;border-top:0.5px solid var(--border);font-size:0.7rem;color:var(--text-dim);}
+
+    /* ── Responsive ─────────────────────────────────────────────────────────── */
+    @media (max-width: 768px) {
+      .stats{grid-template-columns:repeat(2,1fr);}
+      .contact-layout{grid-template-columns:1fr;}
+      .contact-left{border-right:none;border-bottom:0.5px solid var(--border);}
+      .founder-profile{grid-template-columns:1fr;}
+      .form-row{grid-template-columns:1fr;}
+      .nav-links{display:none;position:absolute;top:100%;left:0;right:0;background:rgba(12,13,8,0.98);flex-direction:column;padding:1rem;gap:4px;border-bottom:0.5px solid var(--border);}
+      .nav-links.open{display:flex;}
+      .nav-hamburger{display:flex;}
+    }
+    @media (max-width: 480px) {
+      .stats{grid-template-columns:repeat(2,1fr);}
+      .stat{padding:1rem 0.5rem;}
+    }
+
+    /* ═══ CHATBOT WIDGET ═══ */
+    .chatbot-container{position:fixed;bottom:20px;right:20px;z-index:1000;display:flex;flex-direction:column;gap:12px;}
+    .chatbot-toggle{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--olive5),var(--olive7));border:0.5px solid var(--border-bright);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.4rem;box-shadow:0 4px 16px rgba(74,94,42,0.4);transition:transform 0.2s,box-shadow 0.2s;align-self:flex-end;}
+    .chatbot-toggle:hover{transform:scale(1.1);box-shadow:0 6px 24px rgba(107,124,58,0.6);}
+    .chatbot-toggle.open{background:linear-gradient(135deg,#cc4a4a,#dd6a6a);}
+    .chatbot-window{display:none;width:380px;height:520px;background:var(--black2);border:0.5px solid var(--border);border-radius:12px;box-shadow:0 12px 48px rgba(0,0,0,0.6);flex-direction:column;overflow:hidden;animation:slideUp 0.3s ease-out;}
+    .chatbot-window.open{display:flex;}
+    @keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+    .chatbot-header{padding:1.2rem;border-bottom:0.5px solid var(--border);background:linear-gradient(135deg,rgba(74,94,42,0.2),rgba(45,58,26,0.1));}
+    .chatbot-header h3{font-size:0.95rem;font-weight:600;color:var(--olive6);margin-bottom:0.2rem;}
+    .chatbot-header p{font-size:0.72rem;color:var(--text-muted);}
+    .chatbot-messages{flex:1;overflow-y:auto;padding:1.2rem;display:flex;flex-direction:column;gap:0.8rem;}
+    .chatbot-message{padding:0.75rem 1rem;border-radius:10px;font-size:0.82rem;line-height:1.5;max-width:90%;word-wrap:break-word;}
+    .chatbot-message.user{background:rgba(107,124,58,0.3);border:0.5px solid var(--border-bright);color:var(--olive6);align-self:flex-end;border-bottom-right-radius:3px;}
+    .chatbot-message.assistant{background:rgba(74,94,42,0.2);border:0.5px solid var(--border);color:var(--text-main);align-self:flex-start;border-bottom-left-radius:3px;}
+    .chatbot-message.assistant.typing{display:flex;align-items:center;gap:4px;}
+    .typing-dot{width:6px;height:6px;background:var(--olive5);border-radius:50%;animation:typingBounce 1.4s infinite;}
+    .typing-dot:nth-child(1){animation-delay:0s}
+    .typing-dot:nth-child(2){animation-delay:0.2s}
+    .typing-dot:nth-child(3){animation-delay:0.4s}
+    @keyframes typingBounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-10px)}}
+    .chatbot-input-area{padding:1rem;border-top:0.5px solid var(--border);display:flex;gap:8px;}
+    .chatbot-input{flex:1;background:rgba(74,94,42,0.07);border:0.5px solid var(--border);border-radius:8px;padding:0.6rem 0.9rem;font-size:0.82rem;color:var(--text-main);outline:none;font-family:'Space Grotesk',sans-serif;resize:none;}
+    .chatbot-input:focus{border-color:var(--olive4);}
+    .chatbot-send{background:linear-gradient(135deg,var(--olive3),var(--olive4));color:var(--olive7);border:0.5px solid var(--border-bright);padding:0.6rem 1rem;border-radius:8px;cursor:pointer;font-size:0.8rem;font-weight:600;transition:opacity 0.2s;}
+    .chatbot-send:hover{opacity:0.85;}
+    .chatbot-send:disabled{opacity:0.5;cursor:not-allowed;}
+
+    @media (max-width: 480px) {
+      .chatbot-window{width:calc(100vw - 24px);height:70vh;max-height:600px;}
+    }
+
+    /* ═══ ADMIN PANEL ═══ */
+    .admin-wrapper{position:fixed;inset:0;background:var(--black);z-index:2000;display:none;overflow:hidden;}
+    .admin-wrapper.show{display:flex;}
+    .admin-sidebar{width:240px;background:var(--black2);border-right:0.5px solid var(--border);display:flex;flex-direction:column;overflow-y:auto;}
+    .admin-main{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+    .admin-topbar{padding:1rem 1.5rem;border-bottom:0.5px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
+    .admin-topbar h2{font-size:1rem;font-weight:600;color:var(--olive6);}
+    .admin-topbar button{background:transparent;border:0.5px solid var(--border);color:var(--text-muted);padding:0.5rem 1rem;border-radius:6px;cursor:pointer;font-size:0.8rem;}
+    .admin-topbar button:hover{border-color:var(--olive5);color:var(--olive5);}
+    .admin-content{flex:1;overflow-y:auto;padding:1.5rem;}
+    .admin-logo{padding:1.5rem;font-family:'Space Mono',monospace;font-size:0.9rem;font-weight:700;letter-spacing:2px;background:linear-gradient(90deg,var(--olive5),var(--olive7));-webkit-background-clip:text;-webkit-text-fill-color:transparent;border-bottom:0.5px solid var(--border);}
+    .admin-menu{list-style:none;padding:0;}
+    .admin-menu li{border-bottom:0.5px solid var(--border);}
+    .admin-menu a{display:block;padding:0.85rem 1.2rem;color:var(--text-muted);text-decoration:none;font-size:0.85rem;transition:background 0.2s,color 0.2s;}
+    .admin-menu a:hover,.admin-menu a.active{background:rgba(74,94,42,0.2);color:var(--olive6);}
+    .admin-logout{margin-top:auto;padding:1rem;border-top:0.5px solid var(--border);}
+    .admin-logout button{width:100%;background:rgba(164,74,74,0.15);border:0.5px solid rgba(164,74,74,0.3);color:#cc7070;padding:0.6rem;border-radius:6px;cursor:pointer;font-size:0.8rem;font-weight:600;}
+    .admin-logout button:hover{background:rgba(164,74,74,0.25);}
+
+    /* Admin Forms */
+    .admin-page{display:none;}
+    .admin-page.active{display:block;}
+    .admin-header{margin-bottom:2rem;}
+    .admin-header h1{font-size:1.5rem;font-weight:700;color:var(--olive6);margin-bottom:0.5rem;}
+    .admin-header p{font-size:0.85rem;color:var(--text-muted);}
+    .admin-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1rem;margin-bottom:2rem;}
+    .admin-stat-box{background:rgba(74,94,42,0.1);border:0.5px solid var(--border);border-radius:10px;padding:1.2rem;text-align:center;}
+    .admin-stat-num{font-size:1.8rem;font-weight:700;color:var(--olive5);margin-bottom:0.3rem;}
+    .admin-stat-label{font-size:0.75rem;color:var(--text-muted);letter-spacing:0.05em;}
+
+    .admin-table{width:100%;border-collapse:collapse;background:rgba(74,94,42,0.05);border:0.5px solid var(--border);border-radius:10px;overflow:hidden;}
+    .admin-table thead{background:rgba(74,94,42,0.15);}
+    .admin-table th{padding:0.9rem;text-align:left;font-size:0.8rem;font-weight:600;color:var(--olive6);letter-spacing:0.05em;border-bottom:0.5px solid var(--border);}
+    .admin-table td{padding:0.9rem;font-size:0.82rem;color:var(--text-main);border-bottom:0.5px solid var(--border);}
+    .admin-table tr:hover{background:rgba(74,94,42,0.08);}
+    .admin-table .btn-sm{padding:0.4rem 0.8rem;font-size:0.7rem;margin-right:4px;}
+    .admin-badge{display:inline-block;padding:0.3rem 0.8rem;border-radius:20px;font-size:0.7rem;font-weight:600;}
+    .admin-badge.pending{background:rgba(200,150,100,0.2);color:#d4a574;}
+    .admin-badge.done{background:rgba(100,200,100,0.2);color:#90cc90;}
+    .admin-badge.admin{background:rgba(100,150,200,0.2);color:#90b0cc;}
+    .admin-badge.superadmin{background:rgba(200,100,200,0.2);color:#cc90cc;}
+
+    .admin-form{max-width:600px;background:rgba(74,94,42,0.05);border:0.5px solid var(--border);border-radius:10px;padding:1.5rem;}
+    .admin-form-group{margin-bottom:1rem;}
+    .admin-form-group label{display:block;font-size:0.8rem;color:var(--text-muted);letter-spacing:0.05em;margin-bottom:0.4rem;text-transform:uppercase;}
+    .admin-form-group input,.admin-form-group textarea,.admin-form-group select{width:100%;background:rgba(74,94,42,0.07);border:0.5px solid var(--border);border-radius:6px;padding:0.6rem;font-size:0.82rem;color:var(--text-main);font-family:'Space Grotesk',sans-serif;outline:none;}
+    .admin-form-group input:focus,.admin-form-group textarea:focus,.admin-form-group select:focus{border-color:var(--olive4);}
+    .admin-form-group textarea{resize:vertical;min-height:80px;}
+    .admin-form-buttons{display:flex;gap:1rem;margin-top:1.5rem;}
+    .admin-form-buttons button{flex:1;padding:0.7rem;border-radius:6px;font-size:0.85rem;font-weight:600;cursor:pointer;border:0.5px solid var(--border);}
+    .admin-form-buttons .btn-save{background:rgba(100,200,100,0.2);color:#90cc90;border-color:rgba(100,200,100,0.3);}
+    .admin-form-buttons .btn-save:hover{background:rgba(100,200,100,0.3);}
+    .admin-form-buttons .btn-cancel{background:transparent;color:var(--text-muted);}
+    .admin-form-buttons .btn-cancel:hover{background:rgba(74,94,42,0.1);border-color:var(--olive5);}
+
+    .admin-empty{text-align:center;padding:2rem;color:var(--text-muted);}
+    .admin-empty p{font-size:0.85rem;}
+
+    .admin-login-container{position:fixed;inset:0;background:var(--black);z-index:2001;display:flex;align-items:center;justify-content:center;display:none;}
+    .admin-login-container.show{display:flex;}
+    .admin-login-box{width:100%;max-width:380px;background:rgba(12,13,8,0.9);border:0.5px solid var(--border);border-radius:12px;padding:2rem;}
+    .admin-login-box h1{font-size:1.3rem;font-weight:700;color:var(--olive6);margin-bottom:0.3rem;text-align:center;}
+    .admin-login-box p{font-size:0.8rem;color:var(--text-muted);text-align:center;margin-bottom:1.5rem;}
+    .admin-login-box .form-group{margin-bottom:1rem;}
+    .admin-login-box .btn-primary{width:100%;margin-top:1rem;}
+
+    @media (max-width: 768px) {
+      .admin-sidebar{position:absolute;left:0;top:0;height:100%;z-index:100;}
+      .admin-sidebar.open ~ .admin-main{margin-left:240px;}
+    }
+  </style>
+</head>
+<body>
+<div class="site">
+  <!-- NAV -->
+  <nav>
+    <div class="logo" onclick="showPage('home')">NEXCORE</div>
+    <ul class="nav-links" id="nav-menu">
+      <li><a href="#" class="active" id="nav-home" onclick="showPage('home');return false;">Home</a></li>
+      <li><a href="#" id="nav-services" onclick="showPage('services');return false;">Services</a></li>
+      <li><a href="#" id="nav-work" onclick="showPage('work');return false;">Work</a></li>
+      <li><a href="#" id="nav-founders" onclick="showPage('founders');return false;">Founders</a></li>
+      <li><a href="#" id="nav-contact" onclick="showPage('contact');return false;">Contact</a></li>
+    </ul>
+    <button class="nav-cta" onclick="showPage('contact')">Get a quote ↗</button>
+    <button class="nav-cta" style="background:transparent;color:var(--olive5);" onclick="window.location.hash='#admin-login';return false;">🔐 Admin</button>
+    <div class="nav-hamburger" id="hamburger" onclick="toggleNav()">
+      <span></span><span></span><span></span>
+    </div>
+  </nav>
+
+  <!-- ═══ HOME ═══ -->
+  <div class="page active" id="page-home">
+    <div class="hero">
+      <div class="hero-grid"></div>
+      <div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div>
+      <div class="badge"><div class="badge-dot"></div> Ahmedabad's leading IT agency</div>
+      <h1>We build <span>digital infrastructure</span><br>that scales</h1>
+      <p class="hero-sub">End-to-end software, cloud, and AI solutions crafted for businesses ready to move fast and grow without limits.</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="showPage('contact')">Start a project</button>
+        <button class="btn-ghost" onclick="showPage('work')">View our work →</button>
+      </div>
+      <div class="network-stage" aria-label="Interactive 3D infrastructure network" role="img">
+        <div class="network-node node-a"></div><div class="network-node node-b"></div>
+        <div class="network-node node-c"></div><div class="network-node node-d"></div>
+        <div class="network-cube" aria-hidden="true">
+          <div class="cube-face cube-front"></div><div class="cube-face cube-back"></div>
+          <div class="cube-face cube-right"></div><div class="cube-face cube-left"></div>
+          <div class="cube-face cube-top"></div><div class="cube-face cube-bottom"></div>
+          <div class="core"></div>
+        </div>
+        <div class="network-caption">Live infrastructure mesh</div>
+      </div>
+    </div>
+    <div class="scene">
+      <div class="card-3d"><div class="card-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8fa44a" stroke-width="1.8"><path d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg></div><h3>Cloud Infra</h3><p>AWS, GCP, Azure at scale</p></div>
+      <div class="card-3d"><div class="card-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c8d878" stroke-width="1.8"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/></svg></div><h3>AI / ML</h3><p>Intelligent automation</p></div>
+      <div class="card-3d"><div class="card-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#a8c050" stroke-width="1.8"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div><h3>Mobile Apps</h3><p>iOS & Android</p></div>
+      <div class="card-3d"><div class="card-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8fa44a" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><h3>Security</h3><p>Pen testing & audits</p></div>
+      <div class="card-3d"><div class="card-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b8cc70" stroke-width="1.8"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div><h3>Dev Consulting</h3><p>Senior engineers on demand</p></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="stat-num">200+</div><div class="stat-label">Projects delivered</div></div>
+      <div class="stat"><div class="stat-num">98%</div><div class="stat-label">Client retention</div></div>
+      <div class="stat"><div class="stat-num">12+</div><div class="stat-label">Years experience</div></div>
+      <div class="stat"><div class="stat-num">40+</div><div class="stat-label">Engineers</div></div>
+    </div>
+    <!-- Newsletter CTA -->
+    <div style="padding:2.5rem 2rem;border-top:0.5px solid var(--border);border-bottom:0.5px solid var(--border);">
+      <div class="sec-label">// Stay updated</div>
+      <h3 style="font-size:1.1rem;font-weight:600;margin-bottom:0.3rem;">Get tech insights from Nexcore</h3>
+      <p style="font-size:0.82rem;color:var(--text-muted);">Monthly digest on AI, cloud, and engineering best practices. No spam.</p>
+      <div class="newsletter-row">
+        <input type="email" id="newsletter-email" placeholder="your@email.com" />
+        <button class="btn-primary" onclick="subscribeNewsletter()" id="newsletter-btn">Subscribe</button>
+      </div>
+    </div>
+    <div style="padding:2rem;text-align:center;">
+      <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+        <button class="btn-ghost" onclick="showPage('services')">Our Services →</button>
+        <button class="btn-ghost" onclick="showPage('founders')">Meet the Founders →</button>
+      </div>
+    </div>
+    <footer>© 2026 Nexcore Technologies Pvt. Ltd. · Ahmedabad, Gujarat</footer>
+  </div>
+
+  <!-- ═══ SERVICES ═══ -->
+  <div class="page" id="page-services">
+    <div class="services-hero">
+      <div class="sec-label">// What we offer</div>
+      <h2 class="sec-title">Full-spectrum IT services</h2>
+      <p class="sec-sub">From idea to infrastructure — we handle every layer of your tech stack so you can focus on growing your business.</p>
+    </div>
+    <div class="services-3d">
+      <div class="services-3d-copy">
+        <div class="sec-label">// Connected by design</div>
+        <h3 class="sec-title" style="font-size:1.25rem;">Every layer, working together.</h3>
+        <p>Strategy, product, cloud and AI are designed as one resilient system—ready to launch, secure and scale.</p>
+      </div>
+      <div class="service-stack-stage" role="img" aria-label="Animated 3D technology stack">
+        <span class="stack-label one">Scale</span><span class="stack-label two">Secure</span>
+        <div class="service-stack" aria-hidden="true"><div class="stack-layer"></div><div class="stack-layer"></div><div class="stack-layer"></div><div class="stack-layer"></div></div>
+        <div class="stack-beacon" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div class="svc-grid">
+      <div class="svc-card"><div class="svc-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8fa44a" stroke-width="1.8"><path d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg></div><div class="svc-num">01</div><div class="svc-name">Cloud Infrastructure</div><div class="svc-desc">Design, deploy and manage scalable cloud systems on AWS, GCP and Azure. Auto-scaling, cost optimization and zero-downtime deployments.</div><div class="svc-tags"><span class="tag">AWS</span><span class="tag">GCP</span><span class="tag">Azure</span><span class="tag">Terraform</span></div></div>
+      <div class="svc-card"><div class="svc-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b8cc70" stroke-width="1.8"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div><div class="svc-num">02</div><div class="svc-name">Product Engineering</div><div class="svc-desc">Full-stack development from concept to launch. React, Node.js, Python APIs, microservices and everything in between.</div><div class="svc-tags"><span class="tag">React</span><span class="tag">Node.js</span><span class="tag">Python</span><span class="tag">GraphQL</span></div></div>
+      <div class="svc-card"><div class="svc-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#a8c050" stroke-width="1.8"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div><div class="svc-num">03</div><div class="svc-name">Mobile Apps</div><div class="svc-desc">Native and cross-platform iOS & Android apps. Built with Flutter and React Native for 1M+ user scale.</div><div class="svc-tags"><span class="tag">Flutter</span><span class="tag">React Native</span><span class="tag">iOS</span><span class="tag">Android</span></div></div>
+      <div class="svc-card"><div class="svc-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c8d878" stroke-width="1.8"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/></svg></div><div class="svc-num">04</div><div class="svc-name">AI & Machine Learning</div><div class="svc-desc">Custom ML models, NLP pipelines, computer vision and LLM integrations. Turn your data into a competitive advantage.</div><div class="svc-tags"><span class="tag">PyTorch</span><span class="tag">OpenAI</span><span class="tag">LangChain</span><span class="tag">MLOps</span></div></div>
+      <div class="svc-card"><div class="svc-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8fa44a" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><div class="svc-num">05</div><div class="svc-name">Cybersecurity</div><div class="svc-desc">Penetration testing, security audits, ISO 27001 compliance, and 24/7 threat monitoring for your entire stack.</div><div class="svc-tags"><span class="tag">Pen Testing</span><span class="tag">ISO 27001</span><span class="tag">SOC 2</span></div></div>
+      <div class="svc-card"><div class="svc-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b8cc70" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg></div><div class="svc-num">06</div><div class="svc-name">IT Consulting</div><div class="svc-desc">CTO advisory, tech stack audits, digital transformation roadmaps and embedded senior engineers on demand.</div><div class="svc-tags"><span class="tag">CTO Advisory</span><span class="tag">Audit</span><span class="tag">Roadmap</span></div></div>
+    </div>
+    <div class="section" style="border-top:0.5px solid var(--border);">
+      <div class="sec-label">// How we work</div>
+      <h2 class="sec-title" style="font-size:1.3rem;">Our process</h2>
+      <div class="process-row">
+        <div class="process-step"><div class="step-num">01</div><div class="step-title">Discovery</div><div class="step-desc">Understand goals, users, and constraints in depth</div></div>
+        <div class="process-step"><div class="step-num">02</div><div class="step-title">Blueprint</div><div class="step-desc">Architecture, design system and tech stack decisions</div></div>
+        <div class="process-step"><div class="step-num">03</div><div class="step-title">Build</div><div class="step-desc">Agile sprints with weekly demos and feedback loops</div></div>
+        <div class="process-step"><div class="step-num">04</div><div class="step-title">Launch</div><div class="step-desc">CI/CD deployment, QA, monitoring and go-live</div></div>
+        <div class="process-step"><div class="step-num">05</div><div class="step-title">Scale</div><div class="step-desc">Ongoing optimization, support and feature growth</div></div>
+      </div>
+    </div>
+    <div style="padding:1.5rem 2rem 2rem;text-align:center;">
+      <button class="btn-primary" onclick="showPage('contact')">Start a project with us ↗</button>
+    </div>
+    <footer>© 2026 Nexcore Technologies Pvt. Ltd. · Ahmedabad, Gujarat</footer>
+  </div>
+
+  <!-- ═══ WORK ═══ -->
+  <div class="page" id="page-work">
+    <div class="work-hero">
+      <div class="sec-label">// Our work</div>
+      <h2 class="sec-title">Projects we're proud of</h2>
+      <p class="sec-sub">200+ projects delivered across fintech, healthtech, ecommerce, SaaS, and enterprise software.</p>
+      <div class="filter-row" id="filter-row">
+        <button class="filter-btn on" data-cat="All" onclick="filterProjects(this)">All</button>
+        <button class="filter-btn" data-cat="Web App" onclick="filterProjects(this)">Web App</button>
+        <button class="filter-btn" data-cat="Mobile" onclick="filterProjects(this)">Mobile</button>
+        <button class="filter-btn" data-cat="Cloud" onclick="filterProjects(this)">Cloud</button>
+        <button class="filter-btn" data-cat="AI / ML" onclick="filterProjects(this)">AI / ML</button>
+        <button class="filter-btn" data-cat="Enterprise" onclick="filterProjects(this)">Enterprise</button>
+      </div>
+    </div>
+    <div class="work-grid" id="work-grid">
+      <div class="work-loading">Loading projects…</div>
+    </div>
+    <div style="padding:2rem;text-align:center;">
+      <button class="btn-primary" onclick="showPage('contact')">Start your project ↗</button>
+    </div>
+    <footer>© 2026 Nexcore Technologies Pvt. Ltd. · Ahmedabad, Gujarat</footer>
+  </div>
+
+  <!-- ═══ FOUNDERS ═══ -->
+  <div class="page" id="page-founders">
+    <div class="founders-hero">
+      <div class="sec-label">// Founders</div>
+      <h2 class="sec-title">Built by builders</h2>
+      <p class="sec-sub">Two engineers with one mission — make world-class technology accessible to every business in India and beyond.</p>
+    </div>
+    <div class="founder-profile">
+      <div class="fp-left">
+        <div class="fp-avatar fpa1">MP</div>
+        <div class="fp-name">Man Patel</div>
+        <div class="fp-title">Founder & CEO</div>
+        <div class="fp-badge">FOUNDER</div>
+        <div class="fp-socials">
+          <div class="fp-social" title="LinkedIn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8fa44a" stroke-width="2"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></div>
+          <div class="fp-social" title="Twitter/X"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8fa44a" stroke-width="2"><path d="M23 3a10.9 10.9 0 01-3.14 1.53 4.48 4.48 0 00-7.86 3v1A10.66 10.66 0 013 4s-4 9 5 13a11.64 11.64 0 01-7 2c9 5 20 0 20-11.5a4.5 4.5 0 00-.08-.83A7.72 7.72 0 0023 3z"/></svg></div>
+        </div>
+      </div>
+      <div class="fp-right">
+        <div class="fp-quote">Technology should solve real problems, not create new ones. We built Nexcore to be the partner we always wished we had.</div>
+        <div class="fp-bio">I'm an AI/ML Engineer and Technology Enthusiast passionate about building intelligent, practical, and scalable technology solutions.
+
+My focus is on Artificial Intelligence, Machine Learning, Python, AI Automation, Web Technologies, and Software Development. I enjoy turning real-world problems into smart digital solutions using modern technologies.
+
+As the founder of NEXCORE, my vision is to build innovative technology products and provide reliable digital solutions that help businesses grow, automate their work, and use AI effectively.</div>
+        <div class="fp-stats">
+          <div class="fp-stat"><div class="fp-stat-num">14+</div><div class="fp-stat-label">Years in tech</div></div>
+          <div class="fp-stat"><div class="fp-stat-num">80+</div><div class="fp-stat-label">Clients served</div></div>
+          <div class="fp-stat"><div class="fp-stat-num">3</div><div class="fp-stat-label">Companies built</div></div>
+        </div>
+        <div class="fp-skills"><span class="fp-skill">AI / ML</span><span class="fp-skill">Product Strategy</span><span class="fp-skill">Cloud Architecture</span><span class="fp-skill">Python</span><span class="fp-skill">Team Building</span></div>
+      </div>
+    </div>
+    <div class="founder-profile">
+      <div class="fp-left">
+        <div class="fp-avatar fpa2">NM</div>
+        <div class="fp-name">Neev Mistry</div>
+        <div class="fp-title">Co-Founder & CTO</div>
+        <div class="fp-badge">CO-FOUNDER</div>
+        <div class="fp-socials">
+          <div class="fp-social" title="LinkedIn"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8fa44a" stroke-width="2"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></div>
+          <div class="fp-social" title="GitHub"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8fa44a" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"/></svg></div>
+        </div>
+      </div>
+      <div class="fp-right">
+        <div class="fp-quote">Good engineering is invisible. The best systems are the ones your users never have to think about — they just work.</div>
+        <div class="fp-bio">Neev leads the engineering culture at Nexcore, ensuring every system is built for long-term reliability, performance, and scale. With 11+ years in distributed systems and open-source contribution, he has guided teams across fintech, healthtech, and enterprise SaaS.</div>
+        <div class="fp-stats">
+          <div class="fp-stat"><div class="fp-stat-num">11+</div><div class="fp-stat-label">Years in tech</div></div>
+          <div class="fp-stat"><div class="fp-stat-num">10K+</div><div class="fp-stat-label">OSS users</div></div>
+          <div class="fp-stat"><div class="fp-stat-num">40+</div><div class="fp-stat-label">Engineers led</div></div>
+        </div>
+        <div class="fp-skills"><span class="fp-skill">Distributed Systems</span><span class="fp-skill">AI / ML</span><span class="fp-skill">DevOps</span><span class="fp-skill">Open Source</span><span class="fp-skill">Engineering Culture</span></div>
+      </div>
+    </div>
+    <footer>© 2026 Nexcore Technologies Pvt. Ltd. · Ahmedabad, Gujarat</footer>
+  </div>
+
+  <!-- ═══ CONTACT ═══ -->
+  <div class="page" id="page-contact">
+    <div class="contact-hero">
+      <div class="sec-label">// Get in touch</div>
+      <h2 class="sec-title">Let's build something great</h2>
+      <p class="sec-sub">Tell us about your project and we'll get back to you within 24 hours.</p>
+    </div>
+    <div class="contact-layout">
+      <div class="contact-left">
+        <div class="contact-item">
+          <div class="ci-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8fa44a" stroke-width="1.8"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+          <div><div class="ci-label">Address</div><div class="ci-val">SG Highway, Ahmedabad, Gujarat 380054</div></div>
+        </div>
+        <div class="contact-item">
+          <div class="ci-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8fa44a" stroke-width="1.8"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+          <div><div class="ci-label">Email</div><div class="ci-val">hello@nexcore.in</div></div>
+        </div>
+        <div class="contact-item">
+          <div class="ci-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8fa44a" stroke-width="1.8"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8 19.79 19.79 0 01.02 1.18 2 2 0 012 0h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 14h0v2.92z"/></svg></div>
+          <div><div class="ci-label">Phone</div><div class="ci-val">+91 9054882074<br>+91 9316634588</div></div>
+        </div>
+        <div class="contact-item">
+          <div class="ci-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8fa44a" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+          <div><div class="ci-label">Working hours</div><div class="ci-val">Mon–Sat, 9:00 AM – 7:00 PM IST</div></div>
+        </div>
+        <div class="map-box">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#6b7c3a" stroke-width="1.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span>Ahmedabad, Gujarat, India</span>
+        </div>
+      </div>
+      <div class="contact-right" id="contact-form-area">
+        <div class="sec-label" style="margin-bottom:1.2rem;">// Send us a message</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Your name *</label>
+            <input type="text" id="cf-name" placeholder="Raj Sharma" />
+            <div class="field-error" id="err-name"></div>
+          </div>
+          <div class="form-group">
+            <label>Company</label>
+            <input type="text" id="cf-company" placeholder="Acme Corp" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Email *</label>
+            <input type="email" id="cf-email" placeholder="raj@acme.com" />
+            <div class="field-error" id="err-email"></div>
+          </div>
+          <div class="form-group">
+            <label>Phone</label>
+            <input type="tel" id="cf-phone" placeholder="+91 98765 43210" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Service needed</label>
+          <select id="cf-service">
+            <option value="">Select a service</option>
+            <option>Cloud Infrastructure</option>
+            <option>Product Engineering</option>
+            <option>Mobile App</option>
+            <option>AI / ML</option>
+            <option>Cybersecurity</option>
+            <option>IT Consulting</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Tell us about your project *</label>
+          <textarea id="cf-message" placeholder="Describe your project, goals and timeline…"></textarea>
+          <div class="field-error" id="err-message"></div>
+        </div>
+        <button class="btn-primary" id="cf-submit" onclick="submitContactForm()" style="width:100%;">Send message ↗</button>
+      </div>
+    </div>
+    <footer>© 2026 Nexcore Technologies Pvt. Ltd. · Ahmedabad, Gujarat</footer>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+
+<!-- Chatbot widget -->
+<div class="chatbot-container" id="chatbot-container">
+  <div class="chatbot-window" id="chatbot-window">
+    <div class="chatbot-header">
+      <h3>Nexcore AI Assistant</h3>
+      <p>Ask me about our services</p>
+    </div>
+    <div class="chatbot-messages" id="chatbot-messages">
+      <div class="chatbot-message assistant">👋 Hi! I'm Nexcore AI. How can I help you today?</div>
+    </div>
+    <div class="chatbot-input-area">
+      <input type="text" class="chatbot-input" id="chatbot-input" placeholder="Type your message..." />
+      <button class="chatbot-send" id="chatbot-send" onclick="sendChatbotMessage()">Send</button>
+    </div>
+  </div>
+  <button class="chatbot-toggle" id="chatbot-toggle" onclick="toggleChatbot()">💬</button>
+</div>
+
+<!-- ADMIN PANEL -->
+<div class="admin-login-container" id="admin-login-container">
+  <div class="admin-login-box">
+    <h1>🔐 Admin Login</h1>
+    <p>Nexcore Admin Panel</p>
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" id="admin-email" placeholder="admin@nexcore.in" />
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="admin-password" placeholder="••••••••" />
+    </div>
+    <button class="btn-primary" onclick="adminLogin()" style="width:100%;">Login</button>
+    <p style="margin-top:1rem;text-align:center;font-size:0.75rem;color:var(--text-dim);">
+      <a href="#" onclick="showPage('home');return false;" style="color:var(--olive5);text-decoration:none;">← Back to Website</a>
+    </p>
+  </div>
+</div>
+
+<div class="admin-wrapper" id="admin-wrapper">
+  <div class="admin-sidebar">
+    <div class="admin-logo">NEXCORE</div>
+    <ul class="admin-menu">
+      <li><a href="#" onclick="showAdminPage('dashboard');return false;" class="admin-nav-link active" data-page="dashboard">📊 Dashboard</a></li>
+      <li><a href="#" onclick="showAdminPage('contacts');return false;" class="admin-nav-link" data-page="contacts">📧 Contacts</a></li>
+      <li><a href="#" onclick="showAdminPage('projects');return false;" class="admin-nav-link" data-page="projects">🚀 Projects</a></li>
+      <li><a href="#" onclick="showAdminPage('newsletter');return false;" class="admin-nav-link" data-page="newsletter">📰 Newsletter</a></li>
+    </ul>
+    <div class="admin-logout">
+      <button onclick="adminLogout()">Logout</button>
+    </div>
+  </div>
+
+  <div class="admin-main">
+    <div class="admin-topbar">
+      <h2 id="admin-page-title">Dashboard</h2>
+      <div style="color:var(--text-muted);font-size:0.8rem;">
+        Welcome, <span id="admin-name"></span>
+      </div>
+    </div>
+
+    <div class="admin-content">
+      <!-- DASHBOARD PAGE -->
+      <div class="admin-page active" id="admin-page-dashboard">
+        <div class="admin-header">
+          <h1>Dashboard</h1>
+          <p>Overview of your website activity</p>
+        </div>
+        <div class="admin-stats" id="admin-stats">
+          <div class="admin-stat-box">
+            <div class="admin-stat-num">—</div>
+            <div class="admin-stat-label">Total Contacts</div>
+          </div>
+          <div class="admin-stat-box">
+            <div class="admin-stat-num">—</div>
+            <div class="admin-stat-label">Total Projects</div>
+          </div>
+          <div class="admin-stat-box">
+            <div class="admin-stat-num">—</div>
+            <div class="admin-stat-label">Subscribers</div>
+          </div>
+          <div class="admin-stat-box">
+            <div class="admin-stat-num">—</div>
+            <div class="admin-stat-label">Pending Contacts</div>
+          </div>
+        </div>
+        <p style="color:var(--text-muted);font-size:0.85rem;">Navigate to different sections using the sidebar menu.</p>
+      </div>
+
+      <!-- CONTACTS PAGE -->
+      <div class="admin-page" id="admin-page-contacts">
+        <div class="admin-header">
+          <h1>Contact Submissions</h1>
+          <p>Manage incoming contact form submissions</p>
+        </div>
+        <table class="admin-table" id="admin-contacts-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Service</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="admin-contacts-tbody">
+            <tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--text-muted);">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- PROJECTS PAGE -->
+      <div class="admin-page" id="admin-page-projects">
+        <div class="admin-header">
+          <h1>Projects</h1>
+          <p>Manage your portfolio projects</p>
+          <button class="btn-primary" onclick="showAdminProjectForm()" style="margin-top:1rem;">+ Add Project</button>
+        </div>
+        <table class="admin-table" id="admin-projects-table">
+          <thead>
+            <tr>
+              <th>Title</th>
+              <th>Category</th>
+              <th>Year</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="admin-projects-tbody">
+            <tr><td colspan="4" style="text-align:center;padding:2rem;color:var(--text-muted);">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- NEWSLETTER PAGE -->
+      <div class="admin-page" id="admin-page-newsletter">
+        <div class="admin-header">
+          <h1>Newsletter Subscribers</h1>
+          <p>Manage your email subscribers</p>
+        </div>
+        <table class="admin-table" id="admin-newsletter-table">
+          <thead>
+            <tr>
+              <th>Email</th>
+              <th>Subscribed</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="admin-newsletter-tbody">
+            <tr><td colspan="3" style="text-align:center;padding:2rem;color:var(--text-muted);">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── ADMIN PANEL LOGIC ──────────────────────────────────────────────────────
+  // ── Page navigation ──────────────────────────────────────────────────────────
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+    document.getElementById('page-' + id).classList.add('active');
+    const navEl = document.getElementById('nav-' + id);
+    if (navEl) navEl.classList.add('active');
+    window.scrollTo(0, 0);
+
+    // Load dynamic content on first visit
+    if (id === 'work' && !window._projectsLoaded) loadProjects();
+  }
+
+  function toggleNav() {
+    document.getElementById('nav-menu').classList.toggle('open');
+  }
+
+  // ── Toast notifications ──────────────────────────────────────────────────────
+  function showToast(message, type = 'info', duration = 4000) {
+    const container = document.getElementById('toast-container');
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.textContent = message;
+    container.appendChild(toast);
+    requestAnimationFrame(() => { requestAnimationFrame(() => toast.classList.add('show')); });
+    setTimeout(() => {
+      toast.classList.remove('show');
+      setTimeout(() => toast.remove(), 300);
+    }, duration);
+  }
+
+  // ── Contact form ─────────────────────────────────────────────────────────────
+  async function submitContactForm() {
+    const fields = {
+      name: document.getElementById('cf-name'),
+      email: document.getElementById('cf-email'),
+      message: document.getElementById('cf-message'),
+    };
+
+    // Clear previous errors
+    ['name', 'email', 'message'].forEach(k => {
+      document.getElementById('err-' + k).textContent = '';
+      fields[k].classList.remove('error');
+    });
+
+    // Client-side validation
+    let valid = true;
+    if (!fields.name.value.trim()) {
+      document.getElementById('err-name').textContent = 'Name is required';
+      fields.name.classList.add('error');
+      valid = false;
+    }
+    if (!fields.email.value.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) {
+      document.getElementById('err-email').textContent = 'Valid email is required';
+      fields.email.classList.add('error');
+      valid = false;
+    }
+    if (!fields.message.value.trim()) {
+      document.getElementById('err-message').textContent = 'Please describe your project';
+      fields.message.classList.add('error');
+      valid = false;
+    }
+    if (!valid) return;
+
+    const btn = document.getElementById('cf-submit');
+    btn.disabled = true;
+    btn.textContent = 'Sending…';
+
+    try {
+      const payload = {
+        name: fields.name.value.trim(),
+        company: document.getElementById('cf-company').value.trim(),
+        email: fields.email.value.trim(),
+        phone: document.getElementById('cf-phone').value.trim(),
+        service: document.getElementById('cf-service').value || 'Other',
+        message: fields.message.value.trim(),
+      };
+
+      await window.NexcoreAPI.ContactAPI.submit(payload);
+
+      // Show success state
+      document.getElementById('contact-form-area').innerHTML = `
+        <div class="form-success">
+          <div class="form-success-icon">✅</div>
+          <h3>Message sent successfully!</h3>
+          <p>Thank you, ${payload.name}! We've received your enquiry about <strong>${payload.service}</strong> and will get back to you within 24 business hours.</p>
+          <br/>
+          <button class="btn-ghost" onclick="resetContactForm()" style="margin-top:0.5rem;">Send another message</button>
+        </div>
+      `;
+      showToast('Message sent! We\'ll be in touch soon.', 'success');
+    } catch (err) {
+      showToast(err.message || 'Failed to send. Please try again.', 'error');
+      btn.disabled = false;
+      btn.textContent = 'Send message ↗';
+    }
+  }
+
+  function resetContactForm() {
+    // Reload the page section to reset form
+    showPage('contact');
+    document.getElementById('contact-form-area').innerHTML = `
+      <div class="sec-label" style="margin-bottom:1.2rem;">// Send us a message</div>
+      <div class="form-row">
+        <div class="form-group"><label>Your name *</label><input type="text" id="cf-name" placeholder="Raj Sharma" /><div class="field-error" id="err-name"></div></div>
+        <div class="form-group"><label>Company</label><input type="text" id="cf-company" placeholder="Acme Corp" /></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Email *</label><input type="email" id="cf-email" placeholder="raj@acme.com" /><div class="field-error" id="err-email"></div></div>
+        <div class="form-group"><label>Phone</label><input type="tel" id="cf-phone" placeholder="+91 98765 43210" /></div>
+      </div>
+      <div class="form-group"><label>Service needed</label><select id="cf-service"><option value="">Select a service</option><option>Cloud Infrastructure</option><option>Product Engineering</option><option>Mobile App</option><option>AI / ML</option><option>Cybersecurity</option><option>IT Consulting</option></select></div>
+      <div class="form-group"><label>Tell us about your project *</label><textarea id="cf-message" placeholder="Describe your project, goals and timeline…"></textarea><div class="field-error" id="err-message"></div></div>
+      <button class="btn-primary" id="cf-submit" onclick="submitContactForm()" style="width:100%;">Send message ↗</button>
+    `;
+  }
+
+  // ── Projects (Work page) ─────────────────────────────────────────────────────
+  let _allProjects = [];
+  window._projectsLoaded = false;
+
+  const bgMap = { wt1:'wt1', wt2:'wt2', wt3:'wt3', wt4:'wt4', wt5:'wt5', wt6:'wt6' };
+  const defaultBgs = ['wt1','wt2','wt3','wt4','wt5','wt6'];
+
+  function renderProjectCard(p, idx) {
+    const bg = p.thumbnailBg || defaultBgs[idx % defaultBgs.length];
+    const stack = (p.techStack || []).join(' · ');
+    return `
+      <div class="work-card">
+        <div class="work-thumb ${bg}">
+          <span>${p.thumbnail || '🚀'}</span>
+          <span class="work-thumb-label">${p.year}</span>
+        </div>
+        <div class="work-info">
+          <div class="work-cat">${p.subCategory || ''} · ${p.category}</div>
+          <div class="work-title">${p.title}</div>
+          <div class="work-desc">${p.description}</div>
+          <div class="work-meta">
+            <span class="work-year">${stack}</span>
+            <span class="work-arrow">→</span>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  async function loadProjects() {
+    const grid = document.getElementById('work-grid');
+    try {
+      const { data } = await window.NexcoreAPI.ProjectsAPI.list();
+      _allProjects = data;
+      window._projectsLoaded = true;
+      renderProjectGrid(_allProjects);
+    } catch (err) {
+      // Fallback to static content if API is unavailable
+      grid.innerHTML = `
+        <div class="work-card"><div class="work-thumb wt1"><span>💳</span><span class="work-thumb-label">2024</span></div><div class="work-info"><div class="work-cat">Fintech · Web App</div><div class="work-title">PayVault — Banking Dashboard</div><div class="work-desc">Real-time transaction platform handling ₹500Cr+ monthly volume with fraud detection.</div><div class="work-meta"><span class="work-year">React · Node · AWS</span><span class="work-arrow">→</span></div></div></div>
+        <div class="work-card"><div class="work-thumb wt2"><span>🏥</span><span class="work-thumb-label">2024</span></div><div class="work-info"><div class="work-cat">Healthtech · Mobile</div><div class="work-title">MediTrack Patient App</div><div class="work-desc">Flutter app for 200+ hospitals, managing appointments, prescriptions and lab reports.</div><div class="work-meta"><span class="work-year">Flutter · Firebase</span><span class="work-arrow">→</span></div></div></div>
+        <div class="work-card"><div class="work-thumb wt3"><span>🛒</span><span class="work-thumb-label">2023</span></div><div class="work-info"><div class="work-cat">E-commerce · Cloud</div><div class="work-title">GrocerX — Hyperlocal Delivery</div><div class="work-desc">10-minute delivery platform scaled to 50 cities with ML demand forecasting.</div><div class="work-meta"><span class="work-year">Python · GCP · ML</span><span class="work-arrow">→</span></div></div></div>
+        <div class="work-card"><div class="work-thumb wt4"><span>🤖</span><span class="work-thumb-label">2025</span></div><div class="work-info"><div class="work-cat">AI / ML · SaaS</div><div class="work-title">DocuSense AI</div><div class="work-desc">LLM-powered document intelligence for legal firms — 90% faster contract review.</div><div class="work-meta"><span class="work-year">LangChain · OpenAI</span><span class="work-arrow">→</span></div></div></div>
+        <div class="work-card"><div class="work-thumb wt5"><span>🏭</span><span class="work-thumb-label">2023</span></div><div class="work-info"><div class="work-cat">Enterprise · ERP</div><div class="work-title">ManufactPro ERP</div><div class="work-desc">Custom ERP for 3 manufacturing plants replacing SAP at 40% of the cost.</div><div class="work-meta"><span class="work-year">React · PostgreSQL</span><span class="work-arrow">→</span></div></div></div>
+        <div class="work-card"><div class="work-thumb wt6"><span>📊</span><span class="work-thumb-label">2025</span></div><div class="work-info"><div class="work-cat">Analytics · Dashboard</div><div class="work-title">InsightFlow BI Platform</div><div class="work-desc">Real-time business intelligence dashboard for a 500-person retail chain.</div><div class="work-meta"><span class="work-year">D3.js · Kafka · Redis</span><span class="work-arrow">→</span></div></div></div>
+      `;
+      window._projectsLoaded = true;
+    }
+  }
+
+  function renderProjectGrid(projects) {
+    const grid = document.getElementById('work-grid');
+    if (!projects.length) {
+      grid.innerHTML = '<div class="work-loading">No projects found for this category.</div>';
+      return;
+    }
+    grid.innerHTML = projects.map((p, i) => renderProjectCard(p, i)).join('');
+  }
+
+  function filterProjects(btn) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('on'));
+    btn.classList.add('on');
+    const cat = btn.dataset.cat;
+
+    if (!window._projectsLoaded) return; // Still loading
+
+    if (cat === 'All') {
+      renderProjectGrid(_allProjects);
+    } else {
+      renderProjectGrid(_allProjects.filter(p => p.category === cat));
+    }
+  }
+
+  // ── Newsletter subscription ───────────────────────────────────────────────────
+  async function subscribeNewsletter() {
+    const input = document.getElementById('newsletter-email');
+    const btn = document.getElementById('newsletter-btn');
+    const email = input.value.trim();
+
+    if (!email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) {
+      showToast('Please enter a valid email address.', 'error');
+      input.focus();
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Subscribing…';
+
+    try {
+      const { message } = await window.NexcoreAPI.NewsletterAPI.subscribe(email);
+      showToast(message, 'success');
+      input.value = '';
+    } catch (err) {
+      showToast(err.message || 'Subscription failed. Try again.', 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Subscribe';
+    }
+  }
+
+  // ── 3D cube cursor tracking ───────────────────────────────────────────────────
+  const networkStage = document.querySelector('.network-stage');
+  if (networkStage && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    networkStage.addEventListener('pointermove', event => {
+      const rect = networkStage.getBoundingClientRect();
+      const x = (event.clientX - rect.left) / rect.width - 0.5;
+      const y = (event.clientY - rect.top) / rect.height - 0.5;
+      networkStage.style.setProperty('--tilt-x', `${-12 - y * 24}deg`);
+      networkStage.style.setProperty('--tilt-y', `${18 + x * 32}deg`);
+    });
+    networkStage.addEventListener('pointerleave', () => {
+      networkStage.style.setProperty('--tilt-x', '-12deg');
+      networkStage.style.setProperty('--tilt-y', '18deg');
+    });
+  }
+
+  // ── Newsletter enter key ──────────────────────────────────────────────────────
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && document.activeElement.id === 'newsletter-email') {
+      subscribeNewsletter();
+    }
+  });
+
+  // ── CHATBOT LOGIC ──────────────────────────────────────────────────────────────
+  const chatbotSessionId = 'session_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+  
+  async function initChatbot() {
+    try {
+      await window.NexcoreAPI.ChatbotAPI.init(chatbotSessionId);
+    } catch (err) {
+      console.error('Chatbot init error:', err);
+    }
+  }
+
+  function toggleChatbot() {
+    const window_el = document.getElementById('chatbot-window');
+    const toggle = document.getElementById('chatbot-toggle');
+    window_el.classList.toggle('open');
+    toggle.classList.toggle('open');
+    
+    if (window_el.classList.contains('open')) {
+      // Focus input when opening
+      setTimeout(() => document.getElementById('chatbot-input').focus(), 100);
+    }
+  }
+
+  async function sendChatbotMessage() {
+    const input = document.getElementById('chatbot-input');
+    const message = input.value.trim();
+    
+    if (!message) return;
+    
+    // Add user message to UI
+    addChatbotMessage(message, 'user');
+    input.value = '';
+    
+    // Show typing indicator
+    addChatbotMessage('', 'assistant-typing');
+    
+    try {
+      const response = await window.NexcoreAPI.ChatbotAPI.message(chatbotSessionId, message);
+      
+      // Remove typing indicator
+      const messages = document.getElementById('chatbot-messages');
+      const typingMsg = messages.querySelector('.chatbot-message.assistant.typing');
+      if (typingMsg) typingMsg.remove();
+      
+      // Add assistant response
+      addChatbotMessage(response.message, 'assistant');
+    } catch (err) {
+      console.error('Chatbot error:', err);
+      const messages = document.getElementById('chatbot-messages');
+      const typingMsg = messages.querySelector('.chatbot-message.assistant.typing');
+      if (typingMsg) typingMsg.remove();
+      addChatbotMessage('Sorry, I encountered an error. Please try again.', 'assistant');
+    }
+    
+    // Keep input focused
+    document.getElementById('chatbot-input').focus();
+  }
+
+  function addChatbotMessage(text, role) {
+    const messagesContainer = document.getElementById('chatbot-messages');
+    const msgEl = document.createElement('div');
+    
+    if (role === 'assistant-typing') {
+      msgEl.className = 'chatbot-message assistant typing';
+      msgEl.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+    } else {
+      msgEl.className = `chatbot-message ${role}`;
+      msgEl.textContent = text;
+    }
+    
+    messagesContainer.appendChild(msgEl);
+    messagesContainer.scrollTop = messagesContainer.scrollHeight;
+  }
+
+  // Allow Enter key to send message
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && document.activeElement.id === 'chatbot-input') {
+      sendChatbotMessage();
+    }
+  });
+
+  // Initialize chatbot on page load
+  window.addEventListener('load', initChatbot);
+
+  // ── ADMIN PANEL ────────────────────────────────────────────────────────────
+  
+  function checkAdminAuth() {
+    const token = localStorage.getItem('nexcore_token');
+    const admin = localStorage.getItem('nexcore_admin');
+    
+    if (token && admin) {
+      try {
+        const adminData = JSON.parse(admin);
+        document.getElementById('admin-name').textContent = adminData.name;
+        document.getElementById('admin-wrapper').classList.add('show');
+        document.getElementById('admin-login-container').classList.remove('show');
+        loadAdminDashboard();
+        return true;
+      } catch (e) {
+        localStorage.removeItem('nexcore_token');
+        localStorage.removeItem('nexcore_admin');
+      }
+    }
+    return false;
+  }
+
+  async function adminLogin() {
+    const email = document.getElementById('admin-email').value.trim();
+    const password = document.getElementById('admin-password').value.trim();
+    
+    if (!email || !password) {
+      showToast('Please enter email and password', 'error');
+      return;
+    }
+
+    try {
+      const response = await window.AdminAPI.AdminAuthAPI.login(email, password);
+      
+      localStorage.setItem('nexcore_token', response.token);
+      localStorage.setItem('nexcore_admin', JSON.stringify(response.admin));
+      
+      document.getElementById('admin-email').value = '';
+      document.getElementById('admin-password').value = '';
+      
+      checkAdminAuth();
+      showToast('Login successful!', 'success');
+    } catch (err) {
+      showToast(err.message || 'Login failed', 'error');
+    }
+  }
+
+  function adminLogout() {
+    if (confirm('Are you sure you want to logout?')) {
+      window.AdminAPI.AdminAuthAPI.logout();
+      checkAdminAuth();
+      showToast('Logged out successfully', 'success');
+    }
+  }
+
+  function showAdminPage(page) {
+    document.querySelectorAll('.admin-page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.admin-nav-link').forEach(a => a.classList.remove('active'));
+    
+    document.getElementById(`admin-page-${page}`).classList.add('active');
+    document.querySelector(`.admin-nav-link[data-page="${page}"]`).classList.add('active');
+    
+    const titles = {
+      dashboard: 'Dashboard',
+      contacts: 'Contact Submissions',
+      projects: 'Projects',
+      newsletter: 'Newsletter Subscribers'
+    };
+    document.getElementById('admin-page-title').textContent = titles[page];
+    
+    if (page === 'dashboard') loadAdminDashboard();
+    else if (page === 'contacts') loadAdminContacts();
+    else if (page === 'projects') loadAdminProjects();
+    else if (page === 'newsletter') loadAdminNewsletter();
+  }
+
+  async function loadAdminDashboard() {
+    try {
+      const stats = await window.AdminAPI.AdminStatsAPI.overview();
+      if (stats.success) {
+        const boxes = document.querySelectorAll('.admin-stat-box');
+        boxes[0].querySelector('.admin-stat-num').textContent = stats.data.totalContacts;
+        boxes[1].querySelector('.admin-stat-num').textContent = stats.data.totalProjects;
+        boxes[2].querySelector('.admin-stat-num').textContent = stats.data.totalSubscribers;
+        boxes[3].querySelector('.admin-stat-num').textContent = stats.data.pendingContacts;
+      }
+    } catch (err) {
+      console.error('Dashboard error:', err);
+    }
+  }
+
+  async function loadAdminContacts() {
+    try {
+      const response = await window.AdminAPI.AdminContactAPI.list();
+      const tbody = document.getElementById('admin-contacts-tbody');
+      
+      if (!response.data || response.data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--text-muted);">No contacts yet</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = response.data.map(contact => `
+        <tr>
+          <td>${contact.name}</td>
+          <td>${contact.email}</td>
+          <td>${contact.service || '—'}</td>
+          <td><span class="admin-badge ${contact.status || 'pending'}">${contact.status || 'pending'}</span></td>
+          <td>
+            <button class="btn-sm btn-ghost" onclick="deleteAdminContact('${contact._id}')">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    } catch (err) {
+      showToast(err.message || 'Failed to load contacts', 'error');
+    }
+  }
+
+  async function loadAdminProjects() {
+    try {
+      const response = await window.AdminAPI.AdminProjectsAPI.list();
+      const tbody = document.getElementById('admin-projects-tbody');
+      
+      if (!response.data || response.data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;padding:2rem;color:var(--text-muted);">No projects yet</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = response.data.map(project => `
+        <tr>
+          <td>${project.title}</td>
+          <td>${project.category}</td>
+          <td>${project.year}</td>
+          <td>
+            <button class="btn-sm btn-ghost" onclick="editAdminProject('${project._id}')">Edit</button>
+            <button class="btn-sm btn-ghost" onclick="deleteAdminProject('${project._id}')">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    } catch (err) {
+      showToast(err.message || 'Failed to load projects', 'error');
+    }
+  }
+
+  async function loadAdminNewsletter() {
+    try {
+      const response = await window.AdminAPI.AdminNewsletterAPI.list();
+      const tbody = document.getElementById('admin-newsletter-tbody');
+      
+      if (!response.data || response.data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="3" style="text-align:center;padding:2rem;color:var(--text-muted);">No subscribers yet</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = response.data.map(subscriber => `
+        <tr>
+          <td>${subscriber.email}</td>
+          <td>${new Date(subscriber.subscribedAt).toLocaleDateString()}</td>
+          <td>
+            <button class="btn-sm btn-ghost" onclick="deleteNewsletterSubscriber('${subscriber._id}')">Remove</button>
+          </td>
+        </tr>
+      `).join('');
+    } catch (err) {
+      showToast(err.message || 'Failed to load subscribers', 'error');
+    }
+  }
+
+  async function deleteAdminContact(id) {
+    if (!confirm('Delete this contact?')) return;
+    try {
+      await window.AdminAPI.AdminContactAPI.delete(id);
+      showToast('Contact deleted', 'success');
+      loadAdminContacts();
+    } catch (err) {
+      showToast(err.message || 'Delete failed', 'error');
+    }
+  }
+
+  async function deleteAdminProject(id) {
+    if (!confirm('Delete this project?')) return;
+    try {
+      await window.AdminAPI.AdminProjectsAPI.delete(id);
+      showToast('Project deleted', 'success');
+      loadAdminProjects();
+    } catch (err) {
+      showToast(err.message || 'Delete failed', 'error');
+    }
+  }
+
+  async function deleteNewsletterSubscriber(id) {
+    if (!confirm('Remove this subscriber?')) return;
+    try {
+      await window.AdminAPI.AdminNewsletterAPI.delete(id);
+      showToast('Subscriber removed', 'success');
+      loadAdminNewsletter();
+    } catch (err) {
+      showToast(err.message || 'Delete failed', 'error');
+    }
+  }
+
+  function showAdminProjectForm() {
+    showToast('Project form coming soon!', 'info');
+  }
+
+  function editAdminProject(id) {
+    showToast('Edit coming soon!', 'info');
+  }
+
+  // Check admin auth on page load
+  document.addEventListener('DOMContentLoaded', () => {
+    if (window.location.hash === '#admin' || window.location.hash === '#admin-login') {
+      if (!checkAdminAuth()) {
+        document.getElementById('admin-login-container').classList.add('show');
+      }
+    }
+  });
+
+  // Listen for admin route
+  window.addEventListener('hashchange', () => {
+    if (window.location.hash === '#admin' || window.location.hash === '#admin-login') {
+      if (!checkAdminAuth()) {
+        document.getElementById('admin-login-container').classList.add('show');
+      }
+    }
+  });
+</script>
+</body>
+</html>
